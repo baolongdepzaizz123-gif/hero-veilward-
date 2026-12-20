@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime TD Pixel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: radial-gradient(circle at top, #1d1633 0%, #090c16 70%, #05070e 100%);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(23, 29, 50, 0.96), rgba(11, 15, 29, 0.98));
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      border-radius: 1rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .btn { transition: transform 0.08s ease, filter 0.12s ease; }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    canvas { display: block; width: 100%; height: 100%; border-radius: 0.75rem; cursor: crosshair; }
+    .toast-pop {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 99; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #facc15;
+      color: #fef08a; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center p-2 sm:p-3 gap-2.5">
+
+  <!-- HEADER -->
+  <header class="w-full max-w-7xl panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex items-center gap-1.5 pr-2 border-r border-slate-700/80">
+        <span class="text-xl">⚔️</span>
+        <span class="font-black text-sm text-amber-300 tracking-wide">ANIME TD</span>
+      </div>
+      <button id="nav-lobby" class="btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">Sảnh</button>
+      <button id="nav-summon" class="btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">Summon</button>
+      <button id="nav-team" class="btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">Đội Hình</button>
+      <button id="nav-trade" class="btn px-3 py-1.5 rounded-lg bg-emerald-900/70 hover:bg-emerald-800 text-emerald-200 border border-emerald-400/40 text-xs font-extrabold">🤝 Trade</button>
+      <button id="nav-value" class="btn px-3 py-1.5 rounded-lg bg-cyan-900/70 hover:bg-cyan-800 text-cyan-200 border border-cyan-400/40 text-xs font-extrabold">💎 Value</button>
+      <button id="nav-lb" class="btn px-3 py-1.5 rounded-lg bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-400/40 text-xs font-extrabold">🏆 BXH Inlet</button>
+      <div class="bg-slate-900/90 border border-amber-500/35 rounded-lg px-2.5 py-1 text-[11px] font-extrabold text-amber-200">
+        ⏳ Reset BXH: <span id="hud-lb-countdown" class="text-cyan-300">--:--:--</span>
+      </div>
+      <button id="nav-cmd" class="btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">⚙️ Lệnh & Save</button>
+      <button id="nav-admin" class="btn hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">🛡️ Admin</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+      <div class="bg-slate-900 border border-cyan-500/40 rounded-lg px-2.5 py-1 text-cyan-300">💎 <span id="hud-gems">0</span></div>
+      <div class="bg-slate-900 border border-rose-500/40 rounded-lg px-2.5 py-1 text-rose-300">🩸 <span id="hud-fingers">0</span>/20</div>
+      <div class="bg-slate-900 border border-cyan-400/40 rounded-lg px-2.5 py-1 text-cyan-300">👁️ <span id="hud-eyes">0</span>/6</div>
+      <div class="bg-slate-900 border border-emerald-500/30 rounded-lg px-2.5 py-1 text-slate-200">
+        🌿<span id="hud-grass">0</span> 🥩<span id="hud-meat">0</span> 🍄<span id="hud-mushroom">0</span> 🍎<span id="hud-apple">0</span>
+      </div>
+      <div id="hud-battle-stats" class="hidden items-center gap-1.5">
+        <div class="bg-slate-900 border border-amber-400/40 rounded-lg px-2.5 py-1 text-amber-300">🪙 <span id="hud-gold">0</span></div>
+        <div class="bg-slate-900 border border-rose-500/40 rounded-lg px-2.5 py-1 text-rose-400">🏠 <span id="hud-hp">100</span>/100</div>
+        <div class="bg-slate-900 border border-indigo-400/40 rounded-lg px-2.5 py-1 text-indigo-300">🌊 <span id="hud-wave">0</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STARTER MODAL -->
+  <div id="modal-starter" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel max-w-2xl w-full p-5 border-amber-400/50">
+      <h2 class="text-xl font-black text-amber-300 text-center mb-1">Chọn Unit Khởi Đầu</h2>
+      <p class="text-xs text-slate-400 text-center mb-4">Nhận ngay <b>300 💎</b> và 1 unit Common đồng hành.</p>
+      <div id="starter-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- START BATTLE CONFIRM MODAL -->
+  <div id="modal-start-battle" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel max-w-sm w-full p-5 text-center border-cyan-400/40">
+      <div class="text-3xl mb-2">⚔️</div>
+      <h3 class="text-lg font-black text-white mb-1">Có muốn bắt đầu trận không?</h3>
+      <p id="start-battle-desc" class="text-xs text-slate-400 mb-4">Nhà chính 100 HP • Quái chạm đích là thua.</p>
+      <div class="flex gap-2 justify-center">
+        <button id="btn-start-yes" class="btn px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">Yes</button>
+        <button id="btn-start-no" class="btn px-5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 1: LOBBY -->
+  <section id="view-lobby" class="w-full max-w-7xl panel p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <h2 class="text-lg font-black text-amber-300">Chọn Bản Đồ & Độ Khó</h2>
+        <p class="text-xs text-slate-400">Rớt cuối trận (mọi map): Cỏ 100%, Thịt 70%, Nấm 60%, Táo Vàng 0.5% (max Lv.50, +1% DMG/Lv).</p>
+      </div>
+      <div class="flex gap-1.5">
+        <button data-diff="normal" class="diff-btn btn px-3 py-1.5 rounded-lg bg-emerald-600 text-slate-950 font-black text-xs">Thường</button>
+        <button data-diff="hard" class="diff-btn btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">Khó</button>
+        <button data-diff="nightmare" class="diff-btn btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">Ác Mộng</button>
+      </div>
+    </div>
+    <div id="map-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </section>
+
+  <!-- VIEW 2: SUMMON -->
+  <section id="view-summon" class="hidden w-full max-w-5xl panel p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <h2 class="text-lg font-black text-cyan-300">Triệu Hồi Unit</h2>
+        <p class="text-xs text-slate-400">100 💎 / lần • 950 💎 / 10 lần (có ảnh minh họa).</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-pull-1" class="btn px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs">Quay x1 (100 💎)</button>
+        <button id="btn-pull-10" class="btn px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">Quay x10 (950 💎)</button>
+      </div>
+    </div>
+    <div id="summon-results" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+  </section>
+
+  <!-- VIEW 3: TEAM & FOOD (OUTSIDE BATTLE) -->
+  <section id="view-team" class="hidden w-full max-w-7xl panel p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-lg font-black text-amber-300">Đội Hình (Tối đa 5) & Cho Ăn Ngoài Trận</h2>
+        <p class="text-xs text-slate-400">Chỉ ăn đồ ăn ngoài trận • Max Food Lv.50 (+1% DMG/Lv) • Táo Vàng lên thẳng Lv.50.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-evo-sukuna" class="btn px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-xs">
+          🩸 Tiến Hóa Sukuna Heian (20 Ngón Tay)
+        </button>
+        <button id="btn-evo-gojo" class="btn px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-black text-xs">
+          👁️ Tiến Hóa Gojo Evo (6 Lục Nhãn)
+        </button>
+      </div>
+    </div>
+
+    <div id="team-slots" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3"></div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs">
+        Unit chọn cho ăn: <b id="food-target-name" class="text-amber-300">Chưa chọn</b>
+        <span class="ml-2 text-emerald-300 font-bold" id="food-target-info"></span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button id="eat-grass" class="btn px-3 py-1.5 rounded-lg bg-emerald-700 text-xs font-extrabold">🌿 Ăn Cỏ (+1)</button>
+        <button id="eat-meat" class="btn px-3 py-1.5 rounded-lg bg-amber-700 text-xs font-extrabold">🥩 Ăn Thịt (+2)</button>
+        <button id="eat-mushroom" class="btn px-3 py-1.5 rounded-lg bg-purple-700 text-xs font-extrabold">🍄 Ăn Nấm (+3)</button>
+        <button id="eat-apple" class="btn px-3 py-1.5 rounded-lg bg-yellow-500 text-slate-950 text-xs font-black">🍎 Táo Vàng (Max 50)</button>
+      </div>
+    </div>
+
+    <div id="inv-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+  </section>
+
+  <!-- VIEW 3B: TRADE (ONLINE PLAYERS -> INVITE -> ACCEPT -> 2-SIDE TRADE) -->
+  <section id="view-trade" class="hidden w-full max-w-5xl panel p-4 sm:p-5 border-emerald-400/40">
+    <!-- BƯỚC 1: DANH SÁCH NGƯỜI CHƠI ĐANG ONLINE -->
+    <div id="trade-lobby">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg font-black text-emerald-300">🤝 Trade — Danh Sách Người Chơi Online</h2>
+          <p class="text-xs text-slate-400">Chọn một người chơi đang online để gửi lời mời Trade. Khi họ <b>Đồng ý</b> mới mở bảng trao đổi Unit & Gem.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">
+          🟢 <span id="trade-online-count">0</span> Online
+        </span>
+      </div>
+      <div id="trade-player-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-3"></div>
+
+      <!-- Hộp chờ phản hồi lời mời -->
+      <div id="trade-invite-box" class="hidden bg-slate-900/95 border border-amber-400/60 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs">
+          <div class="font-black text-amber-300">📨 Đã gửi lời mời Trade tới <span id="trade-invite-target" class="text-white"></span></div>
+          <div class="text-[11px] text-slate-400">Đang chờ đối phương đồng ý... (Bản demo offline: bấm nút bên phải để mô phỏng phản hồi)</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-invite-accept" type="button" class="btn px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">✅ Đối phương Đồng ý</button>
+          <button id="btn-invite-decline" type="button" class="btn px-3 py-1.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-rose-100 font-bold text-xs">❌ Từ chối / Hủy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BƯỚC 2: BẢNG TRADE 2 BÊN (CHỈ HIỆN SAU KHI ĐỒNG Ý) -->
+    <div id="trade-room" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg font-black text-emerald-300">🤝 Đang Trade với <span id="trade-partner-name" class="text-amber-300"></span></h2>
+          <p class="text-xs text-slate-400">Đặt Unit và Gem vào ô • Cả 2 bên cùng <b>Ready</b> sẽ đếm ngược <b>5 giây</b> để trao đổi.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="trade-countdown-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black">
+            ⏳ Đang trao đổi sau <span id="trade-countdown">5</span>s...
+          </div>
+          <button id="btn-trade-reset" class="btn px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">Thoát Trade</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+        <!-- BÊN BẠN -->
+        <div class="bg-slate-900/90 border border-cyan-500/40 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <b class="text-xs text-cyan-300">Bạn (Value: <span id="trade-you-val">0</span> 💎)</b>
+            <span id="trade-you-status" class="text-[11px] font-bold text-slate-400">Chưa Ready</span>
+          </div>
+          <div id="trade-you-slots" class="min-h-[76px] grid grid-cols-3 gap-1.5 bg-slate-950/60 p-2 rounded-lg border border-slate-800"></div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-cyan-300 font-bold">💎 Gem góp:</span>
+            <input id="trade-you-gems" type="number" min="0" value="0" class="w-28 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-bold outline-none focus:border-cyan-400" />
+          </div>
+          <button id="btn-trade-ready-you" class="btn w-full py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs">✅ Ready</button>
+        </div>
+
+        <!-- BÊN ĐỐI TÁC -->
+        <div class="bg-slate-900/90 border border-rose-500/40 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <b class="text-xs text-rose-300"><span id="trade-other-label">Đối tác</span> (Value: <span id="trade-other-val">0</span> 💎)</b>
+            <span id="trade-other-status" class="text-[11px] font-bold text-slate-400">Chưa Ready</span>
+          </div>
+          <div id="trade-other-slots" class="min-h-[76px] grid grid-cols-3 gap-1.5 bg-slate-950/60 p-2 rounded-lg border border-slate-800"></div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-cyan-300 font-bold">💎 Gem đối tác:</span>
+            <input id="trade-other-gems" type="number" min="0" value="0" class="w-28 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-bold outline-none focus:border-rose-400" />
+          </div>
+          <button id="btn-trade-ready-other" class="btn w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-black text-xs">✅ Đối tác Ready</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+        <div class="text-xs font-extrabold text-amber-300 mb-2">Chọn Unit từ kho của bạn để đặt vào Trade (bấm để thêm):</div>
+        <div id="trade-inv-pick" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[200px] overflow-y-auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: VALUE LIST -->
+  <section id="view-value" class="hidden w-full max-w-5xl panel p-4 sm:p-5 border-cyan-400/40">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-lg font-black text-cyan-300">💎 Bảng Giá Value (Gem)</h2>
+        <p class="text-xs text-slate-400">Giá trị tham khảo để anh em trao đổi Unit & Gem trong Trade.</p>
+      </div>
+    </div>
+    <div id="value-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+  </section>
+
+  <!-- VIEW 5: LEADERBOARD (INLET TOP 50) -->
+  <section id="view-lb" class="hidden w-full max-w-4xl panel p-4 sm:p-5 border-amber-400/40">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-lg font-black text-amber-300">🏆 BXH Inlet Vô Tận (Top 50)</h2>
+        <p class="text-xs text-slate-400">Reset hàng tuần • Top 10 nhận <b>Gojo & Sukuna (Six Eyes)</b> • Còn: <span id="lb-countdown" class="text-cyan-300 font-bold">--:--:--</span></p>
+      </div>
+      <button id="btn-claim-godly" type="button" class="hidden btn px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-fuchsia-500 text-slate-950 font-black text-xs">
+        🎁 Nhận Thưởng Top 10
+      </button>
+    </div>
+    <div id="lb-list" class="flex flex-col gap-1.5"></div>
+  </section>
+
+  <!-- VIEW 5B: COMMANDS & SAVE -->
+  <section id="view-cmd" class="hidden w-full max-w-3xl panel p-4 sm:p-5">
+    <h2 class="text-lg font-black text-amber-300 mb-3">⚙️ Lệnh & Sao Lưu Dữ Liệu</h2>
+    <div class="flex flex-wrap gap-2 mb-3">
+      <input id="cmd-input" type="text" placeholder="Nhập lệnh..." class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-400" />
+      <button id="btn-cmd-run" type="button" class="btn px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">Chạy</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800">
+      <button id="btn-save-now" type="button" class="btn px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">💾 Save</button>
+      <button id="btn-reset-save" type="button" class="btn px-4 py-2 rounded-xl bg-rose-900 hover:bg-rose-800 text-rose-100 font-bold text-xs">🗑️ Xóa Save</button>
+      <span id="save-status" class="text-[11px] text-slate-400 ml-auto">Chưa lưu thủ công</span>
+    </div>
+  </section>
+
+  <!-- VIEW 6: ADMIN PANEL -->
+  <section id="view-admin" class="hidden w-full max-w-5xl panel p-5 border-rose-500/50">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-black text-rose-400">🛡️ Admin Panel</h2>
+      <button id="btn-admin-close" class="btn px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">Đóng</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+        <div class="text-xs font-bold text-cyan-300">Tài Nguyên</div>
+        <button id="adm-gems" class="btn py-2 rounded-lg bg-cyan-600 text-xs font-black">+100,000 💎</button>
+        <button id="adm-fingers" class="btn py-2 rounded-lg bg-rose-600 text-xs font-black">Đủ 20/20 Ngón Tay</button>
+        <button id="adm-eyes" class="btn py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-black">Đủ 6/6 Lục Nhãn</button>
+        <button id="adm-gold" class="btn py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-black">+50,000 🪙 (Trong trận)</button>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+        <div class="text-xs font-bold text-emerald-300">Đồ Ăn & Unit</div>
+        <button id="adm-food" class="btn py-2 rounded-lg bg-emerald-600 text-xs font-black">+200 Cỏ/Thịt/Nấm & +20 Táo</button>
+        <button id="adm-all-units" class="btn py-2 rounded-lg bg-purple-600 text-xs font-black">Lấy Tất Cả Unit (x5)</button>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+        <div class="text-xs font-bold text-amber-300">Lấy Từng Unit</div>
+        <select id="adm-unit-select" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs"></select>
+        <button id="adm-give-unit" class="btn py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">Nhận Unit (+5)</button>
+      </div>
+    </div>
+    <div class="bg-slate-900 border border-amber-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs">
+        <div class="font-black text-amber-300">🗓️ Reset BXH Inlet Hàng Tuần & Trao Thưởng Top 10</div>
+        <div class="text-slate-400">Top 10 wave cao nhất mỗi người nhận 1 <b>Gojo & Sukuna (Six Eyes)</b>, sau đó reset BXH.</div>
+      </div>
+      <button id="adm-weekly-reset" class="btn px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-xs">
+        Reset Tuần & Trao Top 10
+      </button>
+    </div>
+  </section>
+
+  <!-- VIEW 7: BATTLE -->
+  <section id="view-battle" class="hidden w-full max-w-7xl flex flex-col gap-2">
+    <div class="panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-auto-skip" type="button" class="btn px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-black text-cyan-300">
+          ⏭️ Auto Skip: <span id="lbl-auto-skip">TẮT</span>
+        </button>
+        <button id="btn-speed" type="button" class="btn px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-black text-amber-300">⚡ 1x</button>
+      <button id="btn-domain-sukuna" type="button" class="btn hidden px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-black">⛩️ Lãnh Địa Sukuna (50s)</button>
+      <button id="btn-domain-gojo" type="button" class="btn hidden px-3 py-1.5 rounded-lg bg-cyan-600 text-slate-950 text-xs font-black">♾️ Vô Lượng Không Xứ (50s)</button>
+      <button id="btn-domain-godly" type="button" class="btn hidden px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-slate-950 text-xs font-black">🌌 Lãnh Địa Gojo&Sukuna (100s)</button>
+    </div>
+      <button id="btn-exit-battle" type="button" class="btn px-3 py-1.5 rounded-lg bg-rose-950 border border-rose-500/50 text-rose-200 text-xs font-extrabold">Thoát Trận</button>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-2.5">
+      <div class="relative flex-1 panel p-1.5 min-h-[360px]">
+        <div id="canvas-box" class="relative w-full aspect-[16/9] max-h-[560px]">
+          <canvas id="battleCanvas"></canvas>
+          <div id="battle-banner" class="hidden absolute inset-0 bg-slate-950/80 rounded-xl flex flex-col items-center justify-center z-20 p-4 text-center">
+            <div id="banner-title" class="text-2xl font-black text-amber-300 mb-1">KẾT THÚC</div>
+            <p id="banner-desc" class="text-xs text-slate-300 mb-3"></p>
+            <div id="banner-drops" class="flex flex-wrap gap-2 justify-center mb-4 text-xs font-extrabold"></div>
+            <button id="btn-banner-ok" class="btn px-5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">Về Sảnh</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="w-full lg:w-72 panel p-3 flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="text-xs font-black text-amber-300 mb-1.5">Unit Đang Chọn</div>
+          <div id="insp-empty" class="text-xs text-slate-400 py-8 text-center">Bấm vào unit trên sân để nâng cấp (E) hoặc bán (X).</div>
+          <div id="insp-box" class="hidden flex-col gap-2 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+              <b id="insp-name" class="text-white text-sm"></b>
+              <span id="insp-lv" class="text-amber-300 font-black"></span>
+            </div>
+            <div id="insp-skill" class="text-[11px] text-cyan-300 font-bold"></div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="bg-slate-900 rounded-lg p-2">DMG: <b id="insp-dmg" class="text-rose-300"></b></div>
+              <div class="bg-slate-900 rounded-lg p-2">Tầm: <b id="insp-range" class="text-cyan-300"></b></div>
+            </div>
+            <button id="btn-up-e" class="btn w-full py-2 rounded-xl bg-cyan-500 text-slate-950 font-black">⬆️ Nâng Cấp (E)</button>
+            <button id="btn-sell-x" class="btn w-full py-1.5 rounded-xl bg-rose-950 border border-rose-500/40 text-rose-200 font-bold">💸 Bán (X)</button>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+          Phím: <b>1-5</b> Chọn đặt • <b>Q</b> Hủy • <b>E</b> Nâng • <b>X</b> Bán
+        </div>
+      </aside>
+    </div>
+
+    <div id="hotbar" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+  </section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('battleCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 960, H = 540;
+  canvas.width = W; canvas.height = H;
+
+  const RARITY_MAX_LV = {
+    Common: 5, Uncommon: 5, Rare: 5, Epic: 5,
+    Legend: 6, Mythic: 7, Secret: 10, Godly: 15
+  };
+  const RARITY_COLOR = {
+    Common: '#94a3b8', Uncommon: '#4ade80', Rare: '#38bdf8', Epic: '#c084fc',
+    Legend: '#facc15', Mythic: '#fb7185', Secret: '#f43f5e', Godly: '#22d3ee'
+  };
+
+  const UNITS = [
+    { id: 'tanjiro', name: 'Tanjiro', rarity: 'Common', cost: 100, dmg: 26, range: 125, rate: 0.75, skill: 'Chém Thủy', color: '#38bdf8' },
+    { id: 'swordsman', name: 'Kiếm Sĩ Tập Sự', rarity: 'Common', cost: 90, dmg: 22, range: 115, rate: 0.7, skill: 'Trảm Cơ Bản', color: '#cbd5e1' },
+    { id: 'guard', name: 'Lính Gác Cổng', rarity: 'Common', cost: 95, dmg: 24, range: 110, rate: 0.85, skill: 'Đâm Giáo', color: '#a3e635' },
+    { id: 'zenitsu', name: 'Zenitsu', rarity: 'Uncommon', cost: 150, dmg: 44, range: 150, rate: 0.65, skill: 'Lôi Thiểm', color: '#facc15' },
+    { id: 'inosuke', name: 'Inosuke', rarity: 'Rare', cost: 180, dmg: 56, range: 120, rate: 0.6, skill: 'Song Kiếm Trảm', color: '#60a5fa' },
+    { id: 'shinobu', name: 'Hồ Điệp Trùng Trụ', rarity: 'Epic', cost: 240, dmg: 78, range: 165, rate: 0.5, skill: 'Chích Độc', color: '#c084fc' },
+    { id: 'rengoku', name: 'Viêm Trụ', rarity: 'Legend', cost: 340, dmg: 135, range: 160, rate: 0.8, skill: 'Viêm Trảm', color: '#fb923c' },
+    { id: 'yen_nhat', name: 'Yến Nhất', rarity: 'Legend', cost: 350, dmg: 145, range: 185, rate: 0.62, skill: 'Yến Phi Kiếm', color: '#2dd4bf' },
+    { id: 'gojo', name: 'Gojo Satoru', rarity: 'Mythic', cost: 450, dmg: 240, range: 210, rate: 0.95, skill: 'Xích Chú Blue', color: '#38bdf8' },
+    { id: 'sukuna', name: 'Sukuna', rarity: 'Mythic', cost: 460, dmg: 260, range: 195, rate: 0.9, skill: 'Phách Tà Trảm', color: '#f43f5e' },
+    { id: 'giyu', name: 'Giyu Tomioka', rarity: 'Mythic', cost: 430, dmg: 245, range: 185, rate: 0.85, skill: 'Thủy Tức Thập Nhất', color: '#0ea5e9' },
+    { id: 'muichiro', name: 'Muichiro Tokito', rarity: 'Mythic', cost: 440, dmg: 250, range: 190, rate: 0.72, skill: 'Hà Tức Thất Thức', color: '#5eead4' },
+    { id: 'escanor', name: 'Escanor (The One)', rarity: 'Secret', cost: 620, dmg: 540, range: 230, rate: 0.92, skill: 'Thái Dương Tàn Sát', color: '#f97316' },
+    { id: 'gojo_evo', name: 'Gojo Evo (Six Eyes)', rarity: 'Secret', cost: 680, dmg: 585, range: 255, rate: 0.82, skill: 'Vô Hạn Lục Nhãn', isGojoEvo: true, color: '#22d3ee' },
+    { id: 'akaza', name: 'Akaza', rarity: 'Mythic', cost: 420, dmg: 225, range: 150, rate: 0.82, skill: 'La Bàn Phá Hoại', color: '#ec4899' },
+    { id: 'money_dog', name: 'Chó Tiền', rarity: 'Epic', cost: 220, dmg: 10, range: 90, rate: 2.0, skill: 'Farm Vàng x2.5/Wave', isFarm: true, farmMult: 2.5, color: '#facc15' },
+    { id: 'gold_shrine_farm', name: 'Ngân Hà Chi Khuyển (Farm)', rarity: 'Legend', cost: 520, dmg: 15, range: 110, rate: 2.0, skill: 'Farm Vàng x7.5/Wave', isFarm: true, farmMult: 7.5, color: '#fbbf24' },
+    { id: 'sukuna_heian', name: 'Sukuna Heian (Evo)', rarity: 'Secret', cost: 650, dmg: 520, range: 240, rate: 0.88, skill: 'Bát Chưởng Trảm', isSukunaEvo: true, color: '#e11d48' },
+    { id: 'gojo_sukuna', name: 'Gojo & Sukuna', rarity: 'Godly', cost: 900, dmg: 950, range: 280, rate: 0.92, skill: 'Blue / Cleave / Red / Murasaki AOE', isGodlyDuo: true, color: '#22d3ee' },
+    // 5 Unit mới (Uncommon, Rare, Epic, Legend)
+    { id: 'genya', name: 'Genya Shinazugawa', rarity: 'Uncommon', cost: 135, dmg: 38, range: 145, rate: 0.68, skill: 'Đạn Huyết Quỷ', color: '#a855f7' },
+    { id: 'kanao', name: 'Kanao Tsuyuri', rarity: 'Rare', cost: 195, dmg: 64, range: 150, rate: 0.56, skill: 'Hoa Thở Ngũ Thức', color: '#f472b6' },
+    { id: 'tengen', name: 'Tengen Uzui', rarity: 'Epic', cost: 280, dmg: 98, range: 155, rate: 0.65, skill: 'Âm Trụ Bộc Phá', color: '#f59e0b' },
+    { id: 'sanemi', name: 'Sanemi Shinazugawa', rarity: 'Legend', cost: 360, dmg: 158, range: 170, rate: 0.6, skill: 'Phong Thở Bão Lốc', color: '#4ade80' },
+    { id: 'sanemi_wind', name: 'Obanai Iguro', rarity: 'Legend', cost: 345, dmg: 148, range: 165, rate: 0.58, skill: 'Xà Thở Uốn Lượn', color: '#14b8a6' }
+  ];
+  const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
+
+  const UNIT_VALUES = {
+    tanjiro: 40, swordsman: 25, guard: 30,
+    zenitsu: 90, genya: 110,
+    inosuke: 160, kanao: 210,
+    shinobu: 320, tengen: 480,
+    money_dog: 900, rengoku: 1200, yen_nhat: 1350, sanemi_wind: 1400, sanemi: 1550,
+    gold_shrine_farm: 3800,
+    akaza: 4200, gojo: 5200, giyu: 4800, muichiro: 5000, sukuna: 5600,
+    escanor: 28000, sukuna_heian: 34000, gojo_evo: 38000,
+    gojo_sukuna: 120000
+  };
+
+  function getUnitValue(id) {
+    return UNIT_VALUES[id] || 50;
+  }
+
+  const MAPS = [
+    { id: 'farm', name: 'Nông Trại Bí Ngô', waves: 8, bg: '#152418', road: '#4a3728', pts: [[0,140],[260,140],[260,390],[640,390],[640,160],[960,160]] },
+    { id: 'wisteria', name: 'Rừng Tử Đằng', waves: 10, bg: '#1c1230', road: '#3c2b52', pts: [[0,270],[210,270],[210,110],[520,110],[520,420],[790,420],[790,270],[960,270]] },
+    { id: 'shibuya', name: 'Shibuya Đêm', waves: 12, bg: '#11182c', road: '#2b354f', nightmareOnly: true, pts: [[0,110],[760,110],[760,270],[190,270],[190,430],[960,430]] },
+    { id: 'inlet_endless', name: 'Inlet Vô Tận', waves: 9999, endless: true, bg: '#0c1929', road: '#1e3a5f', pts: [[0,160],[310,160],[310,410],[670,410],[670,130],[960,130]] }
+  ];
+
+  const SAVE_KEY = 'anime_td_save_v2';
+  const LB_KEY = 'anime_td_inlet_lb_v2';
+  const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+  const save = {
+    starterPicked: false,
+    gems: 0, fingers: 0, eyes: 0,
+    food: { grass: 0, meat: 0, mushroom: 0, apple: 0 },
+    inv: {}, foodLv: {}, team: [],
+    foodSel: null, adminUnlocked: false,
+    inletBestWave: 0, waveHistory: [],
+    claimedGodly: false, weekStart: Date.now()
+  };
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast-pop';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
+  }
+
+  function saveData(show = false) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+      if ($('save-status')) $('save-status').textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN');
+      if (show) toast('💾 Đã sao lưu dữ liệu!');
+    } catch (e) {}
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      Object.assign(save, d);
+      save.food = Object.assign({ grass: 0, meat: 0, mushroom: 0, apple: 0 }, d.food || {});
+      save.inv = d.inv || {};
+      save.foodLv = d.foodLv || {};
+      save.team = Array.isArray(d.team) ? d.team : [];
+      save.waveHistory = Array.isArray(d.waveHistory) ? d.waveHistory : [];
+      if (!save.weekStart) save.weekStart = Date.now();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function getLB() {
+    try {
+      const r = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+      return Array.isArray(r) ? r.slice(0, 50) : [];
+    } catch (e) { return []; }
+  }
+  function setLB(rows) {
+    try { localStorage.setItem(LB_KEY, JSON.stringify(rows.slice(0, 50))); } catch (e) {}
+  }
+
+  function grantUnit(id, n = 1) {
+    save.inv[id] = (save.inv[id] || 0) + n;
+    if (save.foodLv[id] == null) save.foodLv[id] = 0;
+  }
+
+  function unitSvg(u) {
+    const col = RARITY_COLOR[u.rarity] || '#94a3b8';
+    return `<svg viewBox="0 0 64 64" class="w-12 h-12 mx-auto rounded-lg bg-slate-900 border" style="border-color:${col}">
+      <circle cx="32" cy="24" r="11" fill="#fde68a"/>
+      <rect x="20" y="35" width="24" height="18" rx="5" fill="${u.color}"/>
+      <circle cx="28" cy="23" r="2" fill="#0f172a"/>
+      <circle cx="36" cy="23" r="2" fill="#0f172a"/>
+      <path d="M16 18 Q32 6 48 18" stroke="${col}" stroke-width="4" fill="none"/>
+    </svg>`;
+  }
+
+  function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return days > 0 ? `${days}d ${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+  }
+
+  function updateCountdownUI() {
+    const rem = Math.max(0, WEEK_MS - (Date.now() - (save.weekStart || Date.now())));
+    const txt = formatCountdown(rem);
+    if ($('hud-lb-countdown')) $('hud-lb-countdown').textContent = txt;
+    if ($('lb-countdown')) $('lb-countdown').textContent = txt;
+  }
+
+  function updateHUD() {
+    if ($('hud-gems')) $('hud-gems').textContent = save.gems || 0;
+    if ($('hud-fingers')) $('hud-fingers').textContent = save.fingers || 0;
+    if ($('hud-eyes')) $('hud-eyes').textContent = save.eyes || 0;
+    if ($('hud-grass')) $('hud-grass').textContent = save.food?.grass || 0;
+    if ($('hud-meat')) $('hud-meat').textContent = save.food?.meat || 0;
+    if ($('hud-mushroom')) $('hud-mushroom').textContent = save.food?.mushroom || 0;
+    if ($('hud-apple')) $('hud-apple').textContent = save.food?.apple || 0;
+    if ($('nav-admin')) $('nav-admin').classList.toggle('hidden', !save.adminUnlocked);
+    updateCountdownUI();
+
+    if ($('hud-gold')) $('hud-gold').textContent = battle.gold || 0;
+    if ($('hud-hp')) $('hud-hp').textContent = Math.max(0, battle.hp || 0);
+    if ($('hud-wave')) {
+      $('hud-wave').textContent = battle.map?.endless ? `${battle.wave}/∞` : `${battle.wave}/${battle.map?.waves || 0}`;
+    }
+  }
+
+  function openStarter() {
+    const modal = $('modal-starter');
+    const grid = $('starter-grid');
+    if (!modal || !grid) return;
+    const starters = UNITS.filter(u => u.rarity === 'Common').slice(0, 3);
+    grid.innerHTML = starters.map(u => `
+      <button type="button" data-sid="${u.id}" class="starter-btn btn panel p-3 text-center hover:border-amber-400 flex flex-col items-center gap-1.5">
+        ${unitSvg(u)}
+        <div class="text-sm font-black text-white">${u.name}</div>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${u.rarity}</span>
+        <div class="text-[11px] text-cyan-300 font-semibold">${u.skill}</div>
+      </button>
+    `).join('');
+    grid.querySelectorAll('.starter-btn').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.sid;
+        if (!UNIT_BY_ID[id]) return;
+        save.starterPicked = true;
+        save.gems = Math.max(save.gems || 0, 300);
+        grantUnit(id, 1);
+        if (!save.team.includes(id)) save.team = [id];
+        save.foodSel = id;
+        saveData(false);
+        updateHUD();
+        modal.classList.add('hidden');
+        showView('lobby');
+        toast(`⚔️ Đã chọn ${UNIT_BY_ID[id].name} và nhận 300 💎!`);
+      };
+    });
+    modal.classList.remove('hidden');
+  }
+
+  function renderLobby() {
+    const grid = $('map-grid');
+    if (!grid) return;
+    grid.innerHTML = MAPS.map(m => {
+      const locked = m.nightmareOnly && diff !== 'nightmare';
+      return `<div class="panel p-4 flex flex-col justify-between gap-3 ${locked ? 'opacity-60' : ''}">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="text-sm font-black text-white">${m.name}</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${m.endless ? 'Vô tận ∞' : `${m.waves} Wave`}</span>
+          </div>
+          <p class="text-[11px] text-slate-400">${m.nightmareOnly ? 'Chỉ mở ở độ khó Ác Mộng.' : (m.endless ? 'Leo wave tính BXH Inlet Top 50.' : 'Rớt đồ ăn & 💎 cuối trận.')}</p>
+        </div>
+        <button type="button" data-mid="${m.id}" ${locked ? 'disabled' : ''} class="btn start-map-btn w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">
+          ${locked ? '🔒 Cần Ác Mộng' : 'Vào Trận'}
+        </button>
+      </div>`;
+    }).join('');
+    grid.querySelectorAll('.start-map-btn').forEach(btn => {
+      btn.onclick = () => {
+        const map = MAPS.find(x => x.id === btn.dataset.mid);
+        if (!map) return;
+        battle.map = map;
+        battle.diff = diff;
+        battle.active = false;
+        battle.started = false;
+        battle.gold = map.endless ? 2500 : 1200;
+        battle.hp = 100;
+        battle.wave = 0;
+        battle.spawning = 0;
+        battle.spawnTimer = 0;
+        battle.skipTimer = 0;
+        battle.placeId = null;
+        battle.selectedId = null;
+        battle.units = [];
+        battle.enemies = [];
+        battle.fx = [];
+        battle.floats = [];
+        battle.shrineTimer = 0;
+        battle.shrineCd = 0;
+        battle.godlyClashTimer = 0;
+        battle.godlyCd = 0;
+        showView('battle');
+        renderHotbar();
+        updateInspector();
+        updateHUD();
+        $('start-battle-desc').textContent = `${map.name} (${diff.toUpperCase()}) • Nhà chính 100 HP.`;
+        $('modal-start-battle').classList.remove('hidden');
+      };
+    });
+  }
+
+  // Trade State & Helpers (Online Players -> Invite -> Accept -> Trade Room)
+  const ONLINE_PLAYERS = [];
+
+  const trade = {
+    inRoom: false,
+    invitedPlayer: null,
+    partner: null,
+    youUnits: [], otherUnits: [],
+    youGems: 0, otherGems: 0,
+    youReady: false, otherReady: false,
+    timer: null, left: 5
+  };
+
+  function renderTradeLobby() {
+    const list = $('trade-player-list');
+    const invBox = $('trade-invite-box');
+    if (!list || !invBox) return;
+    $('trade-online-count').textContent = ONLINE_PLAYERS.length;
+    if (ONLINE_PLAYERS.length === 0) {
+      list.innerHTML = '<div class="col-span-full bg-slate-900/60 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">Chưa có người chơi thật nào đang online để Trade.</div>';
+      invBox.classList.add('hidden');
+      return;
+    }
+    list.innerHTML = ONLINE_PLAYERS.map(p => {
+      const isInv = trade.invitedPlayer && trade.invitedPlayer.id === p.id;
+      return `<div class="bg-slate-900/90 border ${isInv ? 'border-amber-400' : 'border-slate-700'} rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-black text-white truncate">🟢 ${p.name}</div>
+          <div class="text-[10px] text-slate-400 truncate">${p.status}</div>
+        </div>
+        <button type="button" data-pid="${p.id}" class="btn-send-invite btn shrink-0 px-3 py-1.5 rounded-lg ${isInv ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'} text-[11px] font-black">
+          ${isInv ? 'Đang chờ...' : 'Gửi lời mời'}
+        </button>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.btn-send-invite').forEach(btn => {
+      btn.onclick = () => {
+        const p = ONLINE_PLAYERS.find(x => x.id === btn.dataset.pid);
+        if (!p) return;
+        trade.invitedPlayer = p;
+        $('trade-invite-target').textContent = p.name;
+        invBox.classList.remove('hidden');
+        renderTradeLobby();
+        toast(`📨 Đã gửi lời mời Trade tới ${p.name}!`);
+      };
+    });
+    invBox.classList.toggle('hidden', !trade.invitedPlayer);
+  }
+
+  function clearTradeTimer() {
+    if (trade.timer) { clearInterval(trade.timer); trade.timer = null; }
+    trade.left = 5;
+    if ($('trade-countdown-badge')) $('trade-countdown-badge').classList.add('hidden');
+  }
+
+  function renderValueList() {
+    const el = $('value-list');
+    if (!el) return;
+    const sorted = [...UNITS].sort((a, b) => getUnitValue(b.id) - getUnitValue(a.id));
+    el.innerHTML = sorted.map(u => {
+      const val = getUnitValue(u.id);
+      const col = RARITY_COLOR[u.rarity] || '#94a3b8';
+      return `<div class="panel p-3 flex items-center gap-3" style="border-color:${col}55">
+        <div class="shrink-0">${unitSvg(u)}</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-black text-white truncate">${u.name}</div>
+          <div class="text-[10px] font-bold" style="color:${col}">${u.rarity} • DMG ${u.dmg}</div>
+          <div class="text-xs font-black text-cyan-300 mt-1">Value: ${val.toLocaleString('vi-VN')} 💎</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderTrade() {
+    const lobby = $('trade-lobby');
+    const room = $('trade-room');
+    if (lobby && room) {
+      lobby.classList.toggle('hidden', trade.inRoom);
+      room.classList.toggle('hidden', !trade.inRoom);
+    }
+    if (!trade.inRoom) {
+      renderTradeLobby();
+      return;
+    }
+    if ($('trade-partner-name') && trade.partner) $('trade-partner-name').textContent = trade.partner.name;
+    if ($('trade-other-label') && trade.partner) $('trade-other-label').textContent = trade.partner.name;
+
+    const ySlots = $('trade-you-slots');
+    const oSlots = $('trade-other-slots');
+    const invPick = $('trade-inv-pick');
+    if (!ySlots || !oSlots || !invPick) return;
+
+    const yVal = trade.youUnits.reduce((s, id) => s + getUnitValue(id), 0) + (parseInt($('trade-you-gems')?.value || 0, 10) || 0);
+    const oVal = trade.otherUnits.reduce((s, id) => s + getUnitValue(id), 0) + (parseInt($('trade-other-gems')?.value || 0, 10) || 0);
+    $('trade-you-val').textContent = yVal.toLocaleString('vi-VN');
+    $('trade-other-val').textContent = oVal.toLocaleString('vi-VN');
+
+    $('trade-you-status').textContent = trade.youReady ? 'ĐÃ READY ✅' : 'Chưa Ready';
+    $('trade-you-status').className = `text-[11px] font-bold ${trade.youReady ? 'text-emerald-400' : 'text-slate-400'}`;
+    $('trade-other-status').textContent = trade.otherReady ? 'ĐÃ READY ✅' : 'Chưa Ready';
+    $('trade-other-status').className = `text-[11px] font-bold ${trade.otherReady ? 'text-emerald-400' : 'text-slate-400'}`;
+
+    ySlots.innerHTML = trade.youUnits.map((id, idx) => {
+      const u = UNIT_BY_ID[id];
+      return `<button type="button" data-idx="${idx}" class="rm-you btn bg-slate-800 border border-cyan-500/40 rounded-lg p-1.5 text-[10px] font-bold text-white truncate">
+        ${u.name}<div class="text-[9px] text-cyan-300">${getUnitValue(id).toLocaleString('vi-VN')}💎</div>
+      </button>`;
+    }).join('') || '<div class="col-span-3 text-[10px] text-slate-500 text-center py-5">Chưa có unit</div>';
+
+    ySlots.querySelectorAll('.rm-you').forEach(b => {
+      b.onclick = () => {
+        if (trade.youReady || trade.otherReady) { trade.youReady = false; trade.otherReady = false; clearTradeTimer(); }
+        trade.youUnits.splice(+b.dataset.idx, 1);
+        renderTrade();
+      };
+    });
+
+    oSlots.innerHTML = trade.otherUnits.map(id => {
+      const u = UNIT_BY_ID[id];
+      return `<div class="bg-slate-800 border border-rose-500/40 rounded-lg p-1.5 text-[10px] font-bold text-white truncate text-center">
+        ${u.name}<div class="text-[9px] text-cyan-300">${getUnitValue(id).toLocaleString('vi-VN')}💎</div>
+      </div>`;
+    }).join('') || '<div class="col-span-3 text-[10px] text-slate-500 text-center py-5">Đối tác chưa đặt unit</div>';
+
+    const owned = Object.entries(save.inv).filter(([, c]) => c > 0);
+    invPick.innerHTML = owned.map(([id, cnt]) => {
+      const u = UNIT_BY_ID[id];
+      if (!u) return '';
+      const used = trade.youUnits.filter(x => x === id).length;
+      const avail = cnt - used;
+      return `<button type="button" data-uid="${id}" ${avail <= 0 ? 'disabled' : ''} class="pick-trade-btn btn bg-slate-950 border border-slate-700 hover:border-emerald-400 rounded-lg p-2 text-center">
+        <div class="text-[11px] font-black text-white truncate">${u.name}</div>
+        <div class="text-[10px] text-amber-300">Còn: ${avail}</div>
+        <div class="text-[9px] text-cyan-300">${getUnitValue(id).toLocaleString('vi-VN')}💎</div>
+      </button>`;
+    }).join('') || '<div class="col-span-full text-xs text-slate-400 text-center py-4">Kho trống.</div>';
+
+    invPick.querySelectorAll('.pick-trade-btn').forEach(b => {
+      b.onclick = () => {
+        if (trade.youUnits.length >= 6) return toast('Tối đa 6 unit mỗi lần trade!');
+        trade.youUnits.push(b.dataset.uid);
+        trade.youReady = false; trade.otherReady = false; clearTradeTimer();
+        renderTrade();
+      };
+    });
+  }
+
+  function tryStartTradeCountdown() {
+    if (!(trade.youReady && trade.otherReady)) {
+      clearTradeTimer();
+      return;
+    }
+    if (trade.timer) return;
+    trade.left = 5;
+    $('trade-countdown-badge').classList.remove('hidden');
+    $('trade-countdown').textContent = trade.left;
+    trade.timer = setInterval(() => {
+      trade.left -= 1;
+      $('trade-countdown').textContent = Math.max(0, trade.left);
+      if (trade.left <= 0) {
+        clearTradeTimer();
+        const yGems = Math.max(0, Math.min(save.gems || 0, parseInt($('trade-you-gems').value || 0, 10) || 0));
+        const oGems = Math.max(0, parseInt($('trade-other-gems').value || 0, 10) || 0);
+        // Remove your offered units & gems
+        trade.youUnits.forEach(id => {
+          if ((save.inv[id] || 0) > 0) save.inv[id] -= 1;
+        });
+        save.gems = (save.gems || 0) - yGems + oGems;
+        // Receive partner units
+        trade.otherUnits.forEach(id => grantUnit(id, 1));
+        trade.youUnits = []; trade.otherUnits = [];
+        trade.youReady = false; trade.otherReady = false;
+        $('trade-you-gems').value = 0; $('trade-other-gems').value = 0;
+        saveData(false); updateHUD(); renderTrade();
+        toast('🤝 Giao dịch thành công!');
+      }
+    }, 1000);
+  }
+
+  function eatFood(key) {
+    const id = save.foodSel;
+    if (!id || !UNIT_BY_ID[id]) return toast('Hãy chọn 1 unit trước!');
+    if ((save.food[key] || 0) <= 0) return toast('Hết loại đồ ăn này!');
+    const cur = save.foodLv[id] || 0;
+    if (cur >= 50) return toast('Unit này đã đạt Food Lv.50 MAX!');
+    save.food[key] -= 1;
+    if (key === 'apple') save.foodLv[id] = 50;
+    else if (key === 'mushroom') save.foodLv[id] = Math.min(50, cur + 3);
+    else if (key === 'meat') save.foodLv[id] = Math.min(50, cur + 2);
+    else save.foodLv[id] = Math.min(50, cur + 1);
+    saveData(false);
+    updateHUD();
+    renderTeam();
+  }
+
+  function renderTeam() {
+    const slotsEl = $('team-slots');
+    const invEl = $('inv-grid');
+    if (!slotsEl || !invEl) return;
+
+    slotsEl.innerHTML = Array.from({ length: 5 }, (_, i) => {
+      const id = save.team[i];
+      if (!id || !UNIT_BY_ID[id]) {
+        return `<div class="panel p-3 text-center text-xs text-slate-500">Slot ${i + 1} trống</div>`;
+      }
+      const u = UNIT_BY_ID[id];
+      return `<button type="button" data-slot="${i}" class="slot-btn btn panel p-2.5 text-center">
+        <div class="text-xs font-black text-amber-300">${i + 1}. ${u.name}</div>
+        <div class="text-[10px] text-rose-300 mt-1">Gỡ khỏi đội</div>
+      </button>`;
+    }).join('');
+    slotsEl.querySelectorAll('.slot-btn').forEach(b => {
+      b.onclick = () => {
+        save.team.splice(+b.dataset.slot, 1);
+        saveData(false);
+        renderTeam();
+      };
+    });
+
+    const owned = Object.entries(save.inv).filter(([, cnt]) => cnt > 0);
+    invEl.innerHTML = owned.map(([id, cnt]) => {
+      const u = UNIT_BY_ID[id];
+      if (!u) return '';
+      const inTeam = save.team.includes(id);
+      const selected = save.foodSel === id;
+      const flv = save.foodLv[id] || 0;
+      return `<div data-uid="${id}" class="inv-card panel p-2.5 text-center cursor-pointer ${selected ? 'ring-2 ring-amber-400' : ''}">
+        ${unitSvg(u)}
+        <div class="text-xs font-black text-white mt-1 truncate">${u.name} <span class="text-amber-300">x${cnt}</span></div>
+        <div class="text-[10px] text-slate-400">${u.rarity} • Food Lv.${flv}</div>
+        <div class="text-[10px] font-bold mt-1 ${inTeam ? 'text-emerald-400' : 'text-cyan-300'}">${inTeam ? 'Trong đội' : 'Bấm để xếp'}</div>
+      </div>`;
+    }).join('') || '<div class="text-xs text-slate-400 col-span-full text-center py-6">Kho trống. Hãy quay Summon!</div>';
+
+    invEl.querySelectorAll('.inv-card').forEach(card => {
+      card.onclick = () => {
+        const id = card.dataset.uid;
+        save.foodSel = id;
+        const idx = save.team.indexOf(id);
+        if (idx >= 0) save.team.splice(idx, 1);
+        else if (save.team.length < 5) save.team.push(id);
+        else toast('Đội hình đã đủ 5 unit!');
+        saveData(false);
+        renderTeam();
+      };
+    });
+
+    const selU = save.foodSel ? UNIT_BY_ID[save.foodSel] : null;
+    $('food-target-name').textContent = selU ? selU.name : 'Chưa chọn';
+    const flv = selU ? (save.foodLv[selU.id] || 0) : 0;
+    $('food-target-info').textContent = selU ? `Food Lv: ${flv}/50 (+${flv}% DMG)` : '';
+  }
+
+  function renderLB() {
+    const list = $('lb-list');
+    if (!list) return;
+    const rows = getLB();
+    const top10 = rows.slice(0, 10);
+    const canClaim = !save.claimedGodly && top10.some(r => r.isYou);
+    $('btn-claim-godly').classList.toggle('hidden', !canClaim);
+
+    if (rows.length === 0) {
+      list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">Chưa có người chơi thật nào ghi nhận Wave Inlet.</div>';
+      return;
+    }
+    list.innerHTML = rows.map((r, i) => `
+      <div class="flex items-center justify-between bg-slate-900/90 border ${r.isYou ? 'border-amber-400/60' : 'border-slate-800'} rounded-xl px-3 py-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="font-black text-amber-300 w-6">#${i + 1}</span>
+          <span class="font-bold text-white">${r.name || 'Người chơi'}</span>
+        </div>
+        <span class="font-black text-cyan-300">Wave ${r.wave}</span>
+      </div>
+    `).join('');
+  }
+
+  // Battle state
+  let diff = 'normal';
+  const battle = {
+    active: false, started: false, map: MAPS[0], diff: 'normal',
+    gold: 1200, hp: 100, wave: 0, spawning: 0, spawnTimer: 0,
+    speed: 1, autoSkip: false, skipTimer: 0,
+    placeId: null, selectedId: null, mouse: { x: -999, y: -999 },
+    units: [], enemies: [], fx: [], floats: [],
+    shrineTimer: 0, shrineCd: 0, shrineMaxCd: 50,
+    gojoDomainTimer: 0, gojoDomainCd: 0, gojoDomainMaxCd: 50,
+    godlyClashTimer: 0, godlyCd: 0, godlyMaxCd: 100,
+    nextId: 1
+  };
+
+  function showView(name) {
+    ['lobby','summon','team','trade','value','lb','cmd','admin','battle'].forEach(v => $('view-' + v).classList.toggle('hidden', v !== name));
+    $('hud-battle-stats').classList.toggle('hidden', name !== 'battle');
+    $('hud-battle-stats').classList.toggle('flex', name === 'battle');
+    if (name === 'lobby') renderLobby();
+    if (name === 'team') renderTeam();
+    if (name === 'trade') renderTrade();
+    if (name === 'value') renderValueList();
+    if (name === 'lb') renderLB();
+    if (name === 'admin') {
+      $('adm-unit-select').innerHTML = UNITS.map(u => `<option value="${u.id}">${u.name} (${u.rarity})</option>`).join('');
+    }
+  }
+
+  function bindEvents() {
+    $('nav-lobby').onclick = () => showView('lobby');
+    $('nav-summon').onclick = () => showView('summon');
+    $('nav-team').onclick = () => showView('team');
+    $('nav-trade').onclick = () => showView('trade');
+    $('nav-value').onclick = () => showView('value');
+    $('nav-lb').onclick = () => showView('lb');
+    $('nav-cmd').onclick = () => showView('cmd');
+    $('nav-admin').onclick = () => showView('admin');
+    $('btn-admin-close').onclick = () => showView('lobby');
+
+    $('trade-you-gems').oninput = () => { trade.youReady = false; trade.otherReady = false; clearTradeTimer(); renderTrade(); };
+    $('trade-other-gems').oninput = () => { trade.youReady = false; trade.otherReady = false; clearTradeTimer(); renderTrade(); };
+    $('btn-trade-ready-you').onclick = () => {
+      trade.youReady = !trade.youReady;
+      renderTrade();
+      tryStartTradeCountdown();
+    };
+    $('btn-trade-ready-other').onclick = () => {
+      trade.otherReady = !trade.otherReady;
+      renderTrade();
+      tryStartTradeCountdown();
+    };
+    $('btn-trade-reset').onclick = () => {
+      trade.inRoom = false;
+      trade.invitedPlayer = null;
+      trade.partner = null;
+      trade.youUnits = []; trade.otherUnits = [];
+      trade.youReady = false; trade.otherReady = false;
+      $('trade-you-gems').value = 0; $('trade-other-gems').value = 0;
+      clearTradeTimer();
+      renderTrade();
+    };
+    $('btn-invite-accept').onclick = () => {
+      if (!trade.invitedPlayer) return;
+      trade.partner = trade.invitedPlayer;
+      trade.invitedPlayer = null;
+      trade.inRoom = true;
+      trade.youUnits = [];
+      trade.otherUnits = [...(trade.partner.sampleUnits || [])];
+      trade.youReady = false;
+      trade.otherReady = false;
+      $('trade-you-gems').value = 0;
+      $('trade-other-gems').value = trade.partner.sampleGems || 0;
+      clearTradeTimer();
+      renderTrade();
+      toast(`✅ ${trade.partner.name} đã đồng ý Trade!`);
+    };
+    $('btn-invite-decline').onclick = () => {
+      const name = trade.invitedPlayer ? trade.invitedPlayer.name : 'Người chơi';
+      trade.invitedPlayer = null;
+      renderTradeLobby();
+      toast(`❌ Đã hủy / ${name} từ chối lời mời Trade.`);
+    };
+
+    $('btn-pull-1').onclick = () => pullGacha(1);
+    $('btn-pull-10').onclick = () => pullGacha(10);
+
+    $('eat-grass').onclick = () => eatFood('grass');
+    $('eat-meat').onclick = () => eatFood('meat');
+    $('eat-mushroom').onclick = () => eatFood('mushroom');
+    $('eat-apple').onclick = () => eatFood('apple');
+
+    $('btn-evo-sukuna').onclick = () => {
+      if ((save.inv.sukuna || 0) < 1) return toast('Cần ít nhất 1 Sukuna!');
+      if (save.fingers < 20) return toast('Cần đủ 20 Ngón Tay Sukuna!');
+      save.inv.sukuna -= 1; save.fingers -= 20;
+      grantUnit('sukuna_heian', 1);
+      saveData(false); renderTeam(); updateHUD();
+      toast('🩸 Đã tiến hóa Sukuna Heian!');
+    };
+    $('btn-evo-gojo').onclick = () => {
+      if ((save.inv.gojo || 0) < 1) return toast('Cần ít nhất 1 Gojo Satoru!');
+      if ((save.eyes || 0) < 6) return toast('Cần đủ 6 Lục Nhãn (rớt 0.25% ở Shibuya Đêm)!');
+      save.inv.gojo -= 1; save.eyes -= 6;
+      grantUnit('gojo_evo', 1);
+      saveData(false); renderTeam(); updateHUD();
+      toast('👁️ Đã tiến hóa Gojo Evo (Six Eyes)!');
+    };
+
+    $('btn-cmd-run').onclick = () => {
+      const v = $('cmd-input').value.trim();
+      if (v === '240212') {
+        save.adminUnlocked = true; saveData(false); updateHUD();
+        $('adm-unit-select').innerHTML = UNITS.map(u => `<option value="${u.id}">${u.name} (${u.rarity})</option>`).join('');
+        showView('admin');
+        toast('🛡️ Đã mở Admin Panel!');
+      } else {
+        toast('Lệnh không hợp lệ!');
+      }
+    };
+    $('btn-save-now').onclick = () => saveData(true);
+    $('btn-reset-save').onclick = () => {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      save.starterPicked = false; save.gems = 0; save.fingers = 0; save.eyes = 0;
+      save.food = { grass: 0, meat: 0, mushroom: 0, apple: 0 };
+      save.inv = {}; save.foodLv = {}; save.team = []; save.foodSel = null;
+      save.adminUnlocked = false; save.inletBestWave = 0; save.waveHistory = [];
+      save.claimedGodly = false; save.weekStart = Date.now();
+      updateHUD();
+      openStarter();
+      toast('Đã xóa save và khởi tạo lại!');
+    };
+
+    // Admin Panel handlers
+    $('adm-gems').onclick = () => { save.gems += 100000; saveData(false); updateHUD(); toast('+100,000 💎'); };
+    $('adm-fingers').onclick = () => { save.fingers = 20; saveData(false); updateHUD(); toast('Đủ 20/20 Ngón Tay Sukuna!'); };
+    $('adm-eyes').onclick = () => { save.eyes = 6; saveData(false); updateHUD(); toast('Đủ 6/6 Lục Nhãn!'); };
+    $('adm-gold').onclick = () => {
+      if (!battle.active) return toast('Vào trận mới cộng vàng trận được!');
+      battle.gold += 50000; updateHUD(); toast('+50,000 🪙 trong trận!');
+    };
+    $('adm-food').onclick = () => {
+      save.food.grass += 200; save.food.meat += 200; save.food.mushroom += 200; save.food.apple += 20;
+      saveData(false); updateHUD(); toast('+200 Cỏ/Thịt/Nấm & +20 Táo Vàng!');
+    };
+    $('adm-all-units').onclick = () => {
+      UNITS.forEach(u => grantUnit(u.id, 5));
+      if (save.team.length === 0) save.team = UNITS.slice(0, 5).map(u => u.id);
+      saveData(false); renderTeam(); toast('Đã nhận tất cả unit (x5)!');
+    };
+    $('adm-give-unit').onclick = () => {
+      const id = $('adm-unit-select').value;
+      if (!id || !UNIT_BY_ID[id]) return;
+      grantUnit(id, 5);
+      saveData(false); renderTeam(); toast(`+5 ${UNIT_BY_ID[id].name}!`);
+    };
+    $('adm-weekly-reset').onclick = () => {
+      const top10 = getLB().slice(0, 10);
+      if (top10.some(r => r.isYou)) grantUnit('gojo_sukuna', 1);
+      setLB([]);
+      save.inletBestWave = 0; save.claimedGodly = false; save.weekStart = Date.now();
+      saveData(false); renderLB(); updateHUD();
+      toast('🗓️ Đã reset BXH tuần & trao thưởng Top 10!');
+    };
+
+    $('btn-start-yes').onclick = () => {
+      $('modal-start-battle').classList.add('hidden');
+      battle.active = true;
+      battle.started = true;
+      battle.skipTimer = 0;
+      startWave();
+    };
+    $('btn-start-no').onclick = () => { $('modal-start-battle').classList.add('hidden'); battle.active = false; showView('lobby'); };
+    $('btn-auto-skip').onclick = () => {
+      battle.autoSkip = !battle.autoSkip;
+      battle.skipTimer = 0;
+      $('lbl-auto-skip').textContent = battle.autoSkip ? 'BẬT' : 'TẮT';
+      $('btn-auto-skip').classList.toggle('border-emerald-400', battle.autoSkip);
+      $('btn-auto-skip').classList.toggle('text-emerald-300', battle.autoSkip);
+      toast(battle.autoSkip ? `⏭️ Bật Auto Skip (${battle.speed >= 2 ? '5s/wave' : '10s/wave'})` : '⏭️ Tắt Auto Skip');
+    };
+    $('btn-speed').onclick = () => {
+      battle.speed = battle.speed >= 2 ? 1 : 2;
+      $('btn-speed').textContent = `⚡ ${battle.speed}x`;
+      $('btn-speed').classList.toggle('border-amber-400', battle.speed >= 2);
+      toast(`⚡ Tốc độ trận: ${battle.speed}x`);
+    };
+    $('btn-banner-ok').onclick = () => { $('battle-banner').classList.add('hidden'); showView('lobby'); };
+    $('btn-exit-battle').onclick = () => {
+      battle.active = false;
+      battle.started = false;
+      battle.placeId = null;
+      battle.selectedId = null;
+      $('modal-start-battle').classList.add('hidden');
+      $('battle-banner').classList.add('hidden');
+      if (battle.map.endless && battle.wave > 0) finishBattle(false);
+      else showView('lobby');
+    };
+    $('btn-domain-sukuna').onclick = () => {
+      const sMax = battle.units.some(x => UNIT_BY_ID[x.unitId].isSukunaEvo && x.lv >= maxLevelOf(UNIT_BY_ID[x.unitId]));
+      if (!sMax) return toast('Nâng Sukuna Heian lên Lv.10 (MAX) mới mở Lãnh Địa!');
+      if (battle.shrineCd > 0) return;
+      battle.shrineTimer = 10; battle.shrineCd = 50;
+    };
+    $('btn-domain-gojo').onclick = () => {
+      const gEvoMax = battle.units.some(x => UNIT_BY_ID[x.unitId].isGojoEvo && x.lv >= maxLevelOf(UNIT_BY_ID[x.unitId]));
+      if (!gEvoMax) return toast('Nâng Gojo Evo lên Lv.10 (MAX) mới mở Vô Lượng Không Xứ!');
+      if (battle.gojoDomainCd > 0) return;
+      battle.gojoDomainTimer = 10;
+      battle.gojoDomainCd = 50;
+      for (const e of battle.enemies) {
+        e.freezeTimer = Math.max(e.freezeTimer || 0, 10);
+      }
+      toast('♾️ VÔ LƯỢNG KHÔNG XỨ: Đóng băng toàn map & +100% DMG cho Gojo Evo!');
+    };
+    $('btn-domain-godly').onclick = () => {
+      const gMaxUnits = battle.units.filter(x => UNIT_BY_ID[x.unitId].isGodlyDuo && x.lv >= maxLevelOf(UNIT_BY_ID[x.unitId]));
+      if (gMaxUnits.length === 0) return toast('Nâng Gojo & Sukuna lên Lv.15 (MAX) mới mở Lãnh Địa!');
+      if (battle.godlyCd > 0) return;
+      battle.godlyCd = 100;
+      if (gMaxUnits.length >= 2) {
+        battle.godlyClashTimer = 1.2;
+        for (const e of battle.enemies) e.hp -= 1000000;
+        toast('💥 VA CHẠM LÃNH ĐỊA GOJO & SUKUNA: 1,000,000 DMG TOÀN MAP!');
+      } else {
+        for (const e of battle.enemies) e.hp -= 80000;
+        toast('🌌 Triển khai Vành Chướng Lãnh Địa!');
+      }
+    };
+
+    $('btn-up-e').onclick = upgradeSelected;
+    $('btn-sell-x').onclick = sellSelected;
+
+    canvas.addEventListener('mousemove', e => {
+      const r = canvas.getBoundingClientRect();
+      battle.mouse.x = ((e.clientX - r.left) / r.width) * W;
+      battle.mouse.y = ((e.clientY - r.top) / r.height) * H;
+    });
+    canvas.addEventListener('click', e => {
+      const r = canvas.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * W;
+      const y = ((e.clientY - r.top) / r.height) * H;
+      if (battle.placeId) {
+        const u = UNIT_BY_ID[battle.placeId];
+        if (battle.gold < u.cost) return toast('Không đủ vàng!');
+        const total = battle.units.length;
+        if (total >= 15) return toast('Tối đa 15 unit trên sân!');
+        const sameId = battle.units.filter(z => z.unitId === u.id).length;
+        const secCount = battle.units.filter(z => UNIT_BY_ID[z.unitId].rarity === 'Secret').length;
+        if (u.id === 'sukuna_heian' && sameId >= 1) return toast('Sukuna Heian tối đa 1 con!');
+      if (u.id === 'gojo_evo' && sameId >= 1) return toast('Gojo Evo tối đa 1 con!');
+      if (u.id === 'money_dog' && sameId >= 1) return toast('Chó Tiền tối đa 1 con!');
+        if (u.id === 'gold_shrine_farm' && sameId >= 1) return toast('Ngân Hà Chi Khuyển (Farm) tối đa 1 con!');
+        if (u.rarity === 'Secret' && secCount >= 2) return toast('Unit Secret tối đa 2 con!');
+        if (u.rarity === 'Godly' && sameId >= 2) return toast('Gojo & Sukuna tối đa 2 con!');
+
+        battle.gold -= u.cost;
+        battle.units.push({ id: battle.nextId++, unitId: u.id, x, y, lv: 1, invested: u.cost, cd: 0, shots: 0 });
+        battle.placeId = null;
+        renderHotbar(); updateHUD();
+        return;
+      }
+      const hit = battle.units.find(z => Math.hypot(z.x - x, z.y - y) < 22);
+      battle.selectedId = hit ? hit.id : null;
+      updateInspector();
+    });
+
+    window.addEventListener('keydown', e => {
+      if (document.activeElement === $('cmd-input')) return;
+      if (!battle.active) return;
+      if (e.key === 'q' || e.key === 'Q') { battle.placeId = null; renderHotbar(); }
+      if (e.key === 'e' || e.key === 'E') upgradeSelected();
+      if (e.key === 'x' || e.key === 'X') sellSelected();
+      if (['1','2','3','4','5'].includes(e.key)) {
+        const id = save.team[+e.key - 1];
+        if (id) { battle.placeId = battle.placeId === id ? null : id; battle.selectedId = null; renderHotbar(); updateInspector(); }
+      }
+    });
+  }
+
+  function maxLevelOf(u) {
+    return RARITY_MAX_LV[u.rarity] || 5;
+  }
+
+  function upgradeCostOf(inst, u) {
+    return Math.round(u.cost * 0.65 * Math.pow(1.35, inst.lv - 1));
+  }
+
+  function upgradeSelected() {
+    if (!battle.active || !battle.selectedId) return;
+    const inst = battle.units.find(x => x.id === battle.selectedId);
+    if (!inst) return;
+    const u = UNIT_BY_ID[inst.unitId];
+    const maxLv = maxLevelOf(u);
+    if (inst.lv >= maxLv) return toast(`${u.name} đã đạt Level MAX (${maxLv})!`);
+    const cost = upgradeCostOf(inst, u);
+    if (battle.gold < cost) return toast('Không đủ vàng để nâng cấp!');
+    battle.gold -= cost;
+    inst.lv += 1;
+    inst.invested += cost;
+    battle.floats.push({ x: inst.x, y: inst.y - 26, text: `Lv.${inst.lv}!`, color: '#facc15', life: 0.9 });
+    updateInspector();
+    updateHUD();
+  }
+
+  function sellSelected() {
+    if (!battle.active || !battle.selectedId) return;
+    const idx = battle.units.findIndex(x => x.id === battle.selectedId);
+    if (idx === -1) return;
+    const inst = battle.units[idx];
+    const refund = Math.floor(inst.invested * 0.7);
+    battle.gold += refund;
+    battle.units.splice(idx, 1);
+    battle.selectedId = null;
+    battle.floats.push({ x: inst.x, y: inst.y - 16, text: `+${refund}🪙`, color: '#fde047', life: 0.8 });
+    updateInspector();
+    updateHUD();
+  }
+
+  function updateInspector() {
+    const inst = battle.units.find(x => x.id === battle.selectedId);
+    if (!inst) {
+      $('insp-empty').classList.remove('hidden');
+      $('insp-box').classList.add('hidden');
+      $('insp-box').classList.remove('flex');
+      return;
+    }
+    const u = UNIT_BY_ID[inst.unitId];
+    const maxLv = maxLevelOf(u);
+    const foodMult = 1 + (save.foodLv[u.id] || 0) * 0.01;
+    const dmg = Math.round(u.dmg * (1 + (inst.lv - 1) * 0.32) * foodMult);
+    const range = Math.round(u.range * (1 + (inst.lv - 1) * 0.05));
+    const cost = upgradeCostOf(inst, u);
+
+    $('insp-empty').classList.add('hidden');
+    $('insp-box').classList.remove('hidden');
+    $('insp-box').classList.add('flex');
+    $('insp-name').textContent = u.name;
+    $('insp-lv').textContent = inst.lv >= maxLv ? `Lv.${inst.lv} MAX` : `Lv.${inst.lv}/${maxLv}`;
+    $('insp-skill').textContent = `Chiêu: ${u.skill}`;
+    $('insp-dmg').textContent = dmg;
+    $('insp-range').textContent = range;
+    $('btn-up-e').disabled = inst.lv >= maxLv || battle.gold < cost;
+    $('btn-up-e').textContent = inst.lv >= maxLv ? '⭐ ĐÃ MAX LEVEL' : `⬆️ Nâng Cấp (E) • ${cost}🪙`;
+    $('btn-sell-x').textContent = `💸 Bán (X) • +${Math.floor(inst.invested * 0.7)}🪙`;
+  }
+
+  function renderHotbar() {
+    const slots = save.team.slice(0, 5);
+    $('hotbar').innerHTML = Array.from({ length: 5 }, (_, i) => {
+      const id = slots[i];
+      if (!id || !UNIT_BY_ID[id]) {
+        return `<div class="panel p-2 text-[11px] text-slate-500 text-center">Slot ${i + 1} trống</div>`;
+      }
+      const u = UNIT_BY_ID[id];
+      const active = battle.placeId === id;
+      return `<button type="button" data-uid="${id}" class="hot-btn btn panel p-2 text-left flex items-center gap-2 ${active ? 'border-amber-400 ring-2 ring-amber-400/50' : ''}">
+        <span class="text-xs font-black text-slate-400">[${i + 1}]</span>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-extrabold text-white truncate">${u.name}</div>
+          <div class="text-[10px] text-amber-300 font-bold">${u.cost}🪙 • ${u.rarity}</div>
+        </div>
+      </button>`;
+    }).join('');
+    document.querySelectorAll('.hot-btn').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.uid;
+        battle.placeId = battle.placeId === id ? null : id;
+        battle.selectedId = null;
+        renderHotbar();
+        updateInspector();
+      };
+    });
+  }
+
+  function finishBattle(won) {
+    battle.active = false;
+    battle.started = false;
+    if (battle.map.endless && battle.wave > 0) {
+      save.inletBestWave = Math.max(save.inletBestWave || 0, battle.wave);
+      save.waveHistory.push({ wave: battle.wave, at: Date.now() });
+      const rows = getLB();
+      const existing = rows.find(r => r.isYou);
+      if (existing) existing.wave = Math.max(existing.wave, battle.wave);
+      else rows.push({ name: 'Bạn (Người chơi)', wave: battle.wave, isYou: true });
+      rows.sort((a, b) => b.wave - a.wave);
+      setLB(rows.slice(0, 50));
+    }
+
+    const drops = [];
+    const addDrop = (key, label, chance) => {
+      if (Math.random() < chance) {
+        const amt = key === 'apple' ? 1 : (1 + Math.floor(Math.random() * 2));
+        save.food[key] = (save.food[key] || 0) + amt;
+        drops.push(`${label} x${amt}`);
+      }
+    };
+    addDrop('grass', '🌿 Cỏ', 1.0);
+    addDrop('meat', '🥩 Thịt', 0.7);
+    addDrop('mushroom', '🍄 Nấm', 0.6);
+    addDrop('apple', '🍎 Táo Vàng', 0.005);
+    if (battle.map?.id === 'shibuya' && Math.random() < 0.0025) {
+      save.eyes = (save.eyes || 0) + 1;
+      drops.push('👁️ Lục Nhãn x1');
+    }
+
+    const gemReward = won ? 120 : Math.max(20, battle.wave * 15);
+    save.gems += gemReward;
+    saveData(false);
+    updateHUD();
+
+    $('banner-title').textContent = battle.map.endless ? `INLET WAVE ${battle.wave}` : (won ? '🏆 CHIẾN THẮNG!' : '💀 THẤT BẠI!');
+    $('banner-desc').textContent = `Nhận +${gemReward} 💎`;
+    $('banner-drops').innerHTML = drops.map(d => `<span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-emerald-500/40 text-emerald-300">${d}</span>`).join('');
+    $('battle-banner').classList.remove('hidden');
+  }
+
+  function startWave() {
+    if (!battle.active) return;
+    if (battle.spawning > 0 || battle.enemies.length > 0) return;
+    if (!battle.map.endless && battle.wave >= battle.map.waves) return finishBattle(true);
+    battle.started = true;
+    battle.wave += 1;
+    battle.spawning = 6 + Math.min(18, battle.wave * 2);
+    battle.spawnTimer = 0.05;
+    battle.skipTimer = 0;
+    const isBossWave = !battle.map.endless ? battle.wave === battle.map.waves : battle.wave % 5 === 0;
+    toast(isBossWave ? `⚠️ Wave ${battle.wave}: BOSS XUẤT HIỆN!` : `🌊 Bắt đầu Wave ${battle.wave}`);
+    updateHUD();
+  }
+
+  function updateBattle(dt) {
+    if (!battle.active || !battle.started) return;
+    const step = dt * battle.speed;
+
+    if (battle.shrineCd > 0) battle.shrineCd = Math.max(0, battle.shrineCd - step);
+    if (battle.shrineTimer > 0) {
+      battle.shrineTimer = Math.max(0, battle.shrineTimer - step);
+      if (Math.random() < step * 14) {
+        const e = battle.enemies[Math.floor(Math.random() * battle.enemies.length)];
+        if (e) {
+          e.hp -= 2800;
+          const ang = Math.random() * Math.PI * 2;
+          const len = 58 + Math.random() * 34;
+          battle.fx.push({
+            kind: 'slash',
+            x: e.x, y: e.y,
+            x1: e.x - Math.cos(ang) * len, y1: e.y - Math.sin(ang) * len,
+            x2: e.x + Math.cos(ang) * len, y2: e.y + Math.sin(ang) * len,
+            color: '#fb7185', width: 6, life: 0.22, maxLife: 0.22
+          });
+          battle.floats.push({ x: e.x, y: e.y - 16, text: '-2800', color: '#fb7185', life: 0.65 });
+        }
+      }
+    }
+    if (battle.gojoDomainCd > 0) battle.gojoDomainCd = Math.max(0, battle.gojoDomainCd - step);
+    if (battle.gojoDomainTimer > 0) {
+      battle.gojoDomainTimer = Math.max(0, battle.gojoDomainTimer - step);
+    }
+    if (battle.godlyCd > 0) battle.godlyCd = Math.max(0, battle.godlyCd - step);
+    if (battle.godlyClashTimer > 0) battle.godlyClashTimer = Math.max(0, battle.godlyClashTimer - step);
+
+    // Spawn enemies
+    if (battle.spawning > 0) {
+      battle.spawnTimer -= step;
+      if (battle.spawnTimer <= 0) {
+        const pts = battle.map.pts;
+        const diffMult = battle.diff === 'nightmare' ? 1.8 : (battle.diff === 'hard' ? 1.35 : 1);
+        const endlessMult = battle.map.endless ? (1 + battle.wave * 0.18) : (1 + (battle.wave - 1) * 0.22);
+        const isBoss = battle.spawning === 1 && (battle.map.endless ? battle.wave % 5 === 0 : battle.wave === battle.map.waves);
+        const baseHp = isBoss ? 9500 : 85;
+        battle.enemies.push({
+          x: pts[0][0], y: pts[0][1], wp: 1,
+          hp: Math.round(baseHp * diffMult * endlessMult),
+          maxHp: Math.round(baseHp * diffMult * endlessMult),
+          speed: isBoss ? 34 : 56,
+          isBoss, slowTimer: 0
+        });
+        battle.spawning -= 1;
+        battle.spawnTimer = 0.85;
+      }
+    }
+
+    // Move enemies
+    const pts = battle.map.pts;
+    for (let i = battle.enemies.length - 1; i >= 0; i--) {
+      const e = battle.enemies[i];
+      if (e.freezeTimer > 0) {
+        e.freezeTimer = Math.max(0, e.freezeTimer - step);
+        continue;
+      }
+      if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - step);
+      const tgt = pts[e.wp];
+      if (!tgt) {
+        battle.hp = 0;
+        battle.enemies.splice(i, 1);
+        finishBattle(false);
+        return;
+      }
+      const dx = tgt[0] - e.x, dy = tgt[1] - e.y;
+      const dist = Math.hypot(dx, dy);
+      const spd = e.speed * (e.slowTimer > 0 ? 0.55 : 1) * step;
+      if (dist <= spd) { e.x = tgt[0]; e.y = tgt[1]; e.wp += 1; }
+      else { e.x += (dx / dist) * spd; e.y += (dy / dist) * spd; }
+    }
+
+    // Units attack
+    for (const inst of battle.units) {
+      const u = UNIT_BY_ID[inst.unitId];
+      if (u.isFarm) continue;
+      inst.cd -= step;
+      const foodMult = 1 + (save.foodLv[u.id] || 0) * 0.01;
+      const gojoDomainMult = (u.isGojoEvo && battle.gojoDomainTimer > 0) ? 2.0 : 1.0;
+      const dmg = Math.round(u.dmg * (1 + (inst.lv - 1) * 0.32) * foodMult * gojoDomainMult);
+      const range = u.range * (1 + (inst.lv - 1) * 0.05);
+      const target = battle.enemies.find(e => e.hp > 0 && Math.hypot(e.x - inst.x, e.y - inst.y) <= range);
+      if (target && inst.cd <= 0) {
+        inst.cd = u.rate;
+        inst.shots += 1;
+        inst.facing = target.x >= inst.x ? 1 : -1;
+        inst.swing = 1;
+
+        if (u.isSukunaEvo) {
+          const hits = Math.min(5, 1 + Math.floor(inst.lv / 2));
+          for (let h = 0; h < hits; h++) {
+            target.hp -= dmg;
+            const ang = (h * 0.65) - 0.8 + (Math.random() - 0.5) * 0.4;
+            const len = 48 + h * 12;
+            battle.fx.push({
+              kind: 'slash',
+              x: target.x, y: target.y,
+              x1: target.x - Math.cos(ang) * len, y1: target.y - Math.sin(ang) * len,
+              x2: target.x + Math.cos(ang) * len, y2: target.y + Math.sin(ang) * len,
+              color: h % 2 === 0 ? '#e11d48' : '#fda4af', width: 5.5, life: 0.2, maxLife: 0.2
+            });
+          }
+          battle.floats.push({ x: target.x, y: target.y - 16, text: `-${dmg * hits}`, color: '#fb7185', life: 0.6 });
+        } else if (u.isGodlyDuo) {
+          const mode = inst.shots % 4; // 1: Blue, 2: Sukuna Cleave, 3: Red, 0: Murasaki AOE toàn map
+          if (mode === 1) {
+            target.hp -= dmg;
+            target.slowTimer = 2.6;
+            battle.fx.push({ kind: 'orb', x: target.x, y: target.y, r: 34, color: '#38bdf8', label: 'BLUE', life: 0.28, maxLife: 0.28 });
+            battle.floats.push({ x: target.x, y: target.y - 18, text: `BLUE -${dmg}`, color: '#38bdf8', life: 0.7 });
+          } else if (mode === 2) {
+            const cleaveDmg = Math.round(dmg * 1.45);
+            for (const e of battle.enemies) {
+              if (e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= 125) {
+                e.hp -= cleaveDmg;
+                const ang = (Math.random() - 0.5) * 1.4;
+                battle.fx.push({
+                  kind: 'slash', x: e.x, y: e.y,
+                  x1: e.x - Math.cos(ang) * 46, y1: e.y - Math.sin(ang) * 46,
+                  x2: e.x + Math.cos(ang) * 46, y2: e.y + Math.sin(ang) * 46,
+                  color: '#fb7185', width: 5, life: 0.22, maxLife: 0.22
+                });
+              }
+            }
+            battle.floats.push({ x: target.x, y: target.y - 20, text: `CLEAVE -${cleaveDmg}`, color: '#fb7185', life: 0.75 });
+          } else if (mode === 3) {
+            const blastDmg = Math.round(dmg * 1.35);
+            for (const e of battle.enemies) {
+              if (e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= 105) {
+                e.hp -= blastDmg;
+                e.wp = Math.max(1, e.wp - 0.15);
+              }
+            }
+            battle.fx.push({ kind: 'orb', x: target.x, y: target.y, r: 54, color: '#f43f5e', label: 'RED', life: 0.3, maxLife: 0.3 });
+            battle.floats.push({ x: target.x, y: target.y - 18, text: `RED -${blastDmg}`, color: '#fb7185', life: 0.7 });
+          } else {
+            const purpleDmg = Math.round(dmg * 2.2);
+            for (const e of battle.enemies) {
+              if (e.hp > 0) e.hp -= purpleDmg;
+            }
+            battle.godlyClashTimer = Math.max(battle.godlyClashTimer, 0.45);
+            battle.fx.push({ kind: 'orb', x: W / 2, y: H / 2, r: 290, color: '#c084fc', label: 'MURASAKI AOE', life: 0.48, maxLife: 0.48 });
+            battle.floats.push({ x: W / 2, y: H / 2 - 24, text: `MURASAKI FULL AOE -${purpleDmg}`, color: '#e879f9', life: 1.0 });
+          }
+        } else {
+          target.hp -= dmg;
+          if (u.id === 'zenitsu' || u.id === 'tengen') {
+            // Sấm sét / Bộc phá
+            for (const e of battle.enemies) {
+              if (e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= (u.id === 'tengen' ? 75 : 40)) {
+                e.hp -= Math.round(dmg * 0.45);
+              }
+            }
+            battle.fx.push({ kind: 'orb', x: target.x, y: target.y, r: u.id === 'tengen' ? 58 : 30, color: u.color, label: u.id === 'tengen' ? 'BOOM!' : '⚡', life: 0.24, maxLife: 0.24 });
+            battle.fx.push({ kind: 'arc', x1: inst.x, y1: inst.y, x2: target.x, y2: target.y, color: '#fef08a', width: 5, life: 0.16, maxLife: 0.16 });
+          } else if (u.id === 'sanemi' || u.id === 'sanemi_wind' || u.id === 'kanao') {
+            // Lốc chém chéo nhiều tia
+            for (let s = 0; s < 3; s++) {
+              const ang = (s * 1.1) - 0.8 + (Math.random() - 0.5) * 0.3;
+              battle.fx.push({
+                kind: 'slash', x: target.x, y: target.y,
+                x1: target.x - Math.cos(ang) * 38, y1: target.y - Math.sin(ang) * 38,
+                x2: target.x + Math.cos(ang) * 38, y2: target.y + Math.sin(ang) * 38,
+                color: u.color, width: 4.5, life: 0.22, maxLife: 0.22
+              });
+            }
+          } else if (u.id === 'genya') {
+            // Đạn huyết quỷ xuyên
+            battle.fx.push({ kind: 'arc', x1: inst.x, y1: inst.y, x2: target.x, y2: target.y, color: u.color, width: 6, life: 0.14, maxLife: 0.14 });
+            battle.fx.push({ kind: 'orb', x: target.x, y: target.y, r: 22, color: '#e879f9', life: 0.18, maxLife: 0.18 });
+          } else {
+            // Tia năng lượng + vòng nổ gọn cho các unit còn lại
+            battle.fx.push({ kind: 'arc', x1: inst.x, y1: inst.y, x2: target.x, y2: target.y, color: u.color, width: 5, life: 0.16, maxLife: 0.16 });
+            battle.fx.push({ kind: 'orb', x: target.x, y: target.y, r: 18, color: u.color, life: 0.18, maxLife: 0.18 });
+          }
+          battle.floats.push({ x: target.x, y: target.y - 14, text: `-${dmg}`, color: u.color, life: 0.55 });
+        }
+      }
+    }
+
+    // Auto Skip: skip ngay khi sạch quái, hoặc tự skip sau 10s (1x) / 5s (2x)
+    if (battle.autoSkip && battle.spawning === 0 && battle.enemies.length === 0) {
+      const req = battle.speed >= 2 ? 5 : 10;
+      battle.skipTimer += dt;
+      if (battle.enemies.length === 0 || battle.skipTimer >= req) startWave();
+    }
+
+    // Domain buttons state
+    const sMax = battle.units.some(x => UNIT_BY_ID[x.unitId].isSukunaEvo && x.lv >= maxLevelOf(UNIT_BY_ID[x.unitId]));
+    const gEvoMax = battle.units.some(x => UNIT_BY_ID[x.unitId].isGojoEvo && x.lv >= maxLevelOf(UNIT_BY_ID[x.unitId]));
+    const gMax = battle.units.some(x => UNIT_BY_ID[x.unitId].isGodlyDuo && x.lv >= maxLevelOf(UNIT_BY_ID[x.unitId]));
+    $('btn-domain-sukuna').classList.toggle('hidden', !battle.units.some(x => UNIT_BY_ID[x.unitId].isSukunaEvo));
+    $('btn-domain-sukuna').disabled = !sMax || battle.shrineCd > 0;
+    $('btn-domain-sukuna').textContent = !sMax ? '⛩️ Lãnh Địa Sukuna (Cần Lv.10)' : (battle.shrineCd > 0 ? `⛩️ Hồi ${Math.ceil(battle.shrineCd)}s` : '⛩️ Lãnh Địa Sukuna');
+
+    $('btn-domain-gojo').classList.toggle('hidden', !battle.units.some(x => UNIT_BY_ID[x.unitId].isGojoEvo));
+    $('btn-domain-gojo').disabled = !gEvoMax || battle.gojoDomainCd > 0;
+    $('btn-domain-gojo').textContent = !gEvoMax ? '♾️ Vô Lượng Không Xứ (Cần Lv.10)' : (battle.gojoDomainCd > 0 ? `♾️ Hồi ${Math.ceil(battle.gojoDomainCd)}s` : '♾️ Vô Lượng Không Xứ');
+
+    $('btn-domain-godly').classList.toggle('hidden', !battle.units.some(x => UNIT_BY_ID[x.unitId].isGodlyDuo));
+    $('btn-domain-godly').disabled = !gMax || battle.godlyCd > 0;
+    $('btn-domain-godly').textContent = !gMax ? '🌌 Lãnh Địa Gojo&Sukuna (Cần Lv.15)' : (battle.godlyCd > 0 ? `🌌 Hồi ${Math.ceil(battle.godlyCd)}s` : '🌌 Lãnh Địa Gojo&Sukuna (100s)');
+
+    // Update FX
+    for (let i = battle.fx.length - 1; i >= 0; i--) {
+      battle.fx[i].life -= step;
+      if (battle.fx[i].life <= 0) battle.fx.splice(i, 1);
+    }
+
+    // Remove dead enemies
+    for (let i = battle.enemies.length - 1; i >= 0; i--) {
+      const e = battle.enemies[i];
+      if (e.hp <= 0) {
+        battle.gold += e.isBoss ? 320 : 28;
+        battle.floats.push({ x: e.x, y: e.y - 12, text: `+${e.isBoss ? 320 : 28}🪙`, color: '#fde047', life: 0.75 });
+        battle.enemies.splice(i, 1);
+      }
+    }
+
+    // Update floating combat texts
+    for (let i = battle.floats.length - 1; i >= 0; i--) {
+      const f = battle.floats[i];
+      f.y -= 24 * step;
+      f.life -= step;
+      if (f.life <= 0) battle.floats.splice(i, 1);
+    }
+  }
+
+  function drawUnitModel(u, x, y, lv, maxLv, facing = 1, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+
+    // Max-level golden aura
+    if (lv >= maxLv) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    const drawSingleChibi = (ox, oy, hairCol, outfitCol, eyeCol, isDog = false) => {
+      ctx.save();
+      ctx.translate(ox, oy);
+      // Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 10, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isDog) {
+        // Chó Tiền / Ngân Hà Chi Khuyển
+        ctx.fillStyle = outfitCol;
+        ctx.beginPath();
+        ctx.roundRect(-10, -4, 20, 14, 6);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(facing * 4, -8, 8, 0, Math.PI * 2);
+        ctx.fill();
+        // Ears
+        ctx.beginPath();
+        ctx.moveTo(-2, -14); ctx.lineTo(1, -21); ctx.lineTo(5, -14);
+        ctx.moveTo(6, -14); ctx.lineTo(10, -21); ctx.lineTo(12, -14);
+        ctx.fill();
+        // Collar
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(facing * 4, -2, 7, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      } else {
+        // Cloak / Body
+        ctx.fillStyle = outfitCol;
+        ctx.beginPath();
+        ctx.roundRect(-8, -2, 16, 14, 5);
+        ctx.fill();
+        // Head
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(0, -10, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Hair
+        ctx.fillStyle = hairCol;
+        ctx.beginPath();
+        ctx.arc(0, -12, 9.5, Math.PI, Math.PI * 2);
+        ctx.fill();
+        // Eyes
+        ctx.fillStyle = eyeCol;
+        ctx.fillRect(-4, -11, 2.5, 2.5);
+        ctx.fillRect(1.5, -11, 2.5, 2.5);
+        // Weapon
+        ctx.strokeStyle = u.color || '#e2e8f0';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(facing * 8, 2);
+        ctx.lineTo(facing * 18, -8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    if (u.isGodlyDuo) {
+      // Gojo & Sukuna standing side by side
+      drawSingleChibi(-11, 0, '#e2e8f0', '#0284c7', '#38bdf8', false);
+      drawSingleChibi(11, 0, '#fda4af', '#9f1239', '#f43f5e', false);
+    } else if (u.isFarm) {
+      drawSingleChibi(0, 0, u.color, u.color, '#0f172a', true);
+    } else {
+      const hair = u.isSukunaEvo || u.id === 'sukuna' ? '#fb7185'
+        : u.isGojoEvo || u.id === 'gojo' ? '#e2e8f0'
+        : u.color;
+      drawSingleChibi(0, 0, hair, u.color, '#0f172a', false);
+    }
+
+    // Level tag
+    ctx.font = '800 10px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = lv >= maxLv ? '#fde047' : '#f8fafc';
+    ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+    ctx.lineWidth = 3;
+    const tag = lv >= maxLv ? `Lv.${lv} MAX` : `Lv.${lv}`;
+    ctx.strokeText(tag, 0, 25);
+    ctx.fillText(tag, 0, 25);
+
+    ctx.restore();
+  }
+
+  function drawBattle() {
+    const map = battle.map || MAPS[0];
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = map.bg || '#0c1929';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Path border & road
+    const pts = map.pts;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 54;
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+    ctx.stroke();
+
+    ctx.strokeStyle = map.road || '#1e3a5f';
+    ctx.lineWidth = 44;
+    ctx.stroke();
+
+    // Base marker at end of path
+    const endPt = pts[pts.length - 1];
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.arc(endPt[0] - 16, endPt[1], 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🏠', endPt[0] - 16, endPt[1] + 1);
+
+    // Domain overlays
+    if (battle.shrineTimer > 0) {
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.16)';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (battle.gojoDomainTimer > 0) {
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.18)';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (battle.godlyClashTimer > 0) {
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.22)';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Selected unit range ring
+    const sel = battle.units.find(x => x.id === battle.selectedId);
+    if (sel) {
+      const u = UNIT_BY_ID[sel.unitId];
+      const range = u.range * (1 + (sel.lv - 1) * 0.05);
+      ctx.beginPath();
+      ctx.arc(sel.x, sel.y, range, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Units on field
+    for (const inst of battle.units) {
+      const u = UNIT_BY_ID[inst.unitId];
+      if (!u) continue;
+      drawUnitModel(u, inst.x, inst.y, inst.lv, maxLevelOf(u), inst.facing || 1, 1);
+    }
+
+    // Placement preview
+    if (battle.placeId && battle.mouse.x >= 0 && battle.mouse.y >= 0) {
+      const u = UNIT_BY_ID[battle.placeId];
+      if (u) {
+        ctx.beginPath();
+        ctx.arc(battle.mouse.x, battle.mouse.y, u.range, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        drawUnitModel(u, battle.mouse.x, battle.mouse.y, 1, maxLevelOf(u), 1, 0.72);
+      }
+    }
+
+    // Enemies
+    for (const e of battle.enemies) {
+      const r = e.isBoss ? 22 : 13;
+      ctx.fillStyle = e.freezeTimer > 0 ? '#38bdf8' : (e.isBoss ? '#e11d48' : '#cbd5e1');
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (e.isBoss) {
+        ctx.fillStyle = '#fde047';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👑', e.x, e.y - r - 10);
+      }
+
+      // HP bar
+      const pct = Math.max(0, e.hp / e.maxHp);
+      const bw = r * 2.2;
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(e.x - bw / 2, e.y - r - 8, bw, 4);
+      ctx.fillStyle = pct > 0.5 ? '#22c55e' : (pct > 0.25 ? '#facc15' : '#ef4444');
+      ctx.fillRect(e.x - bw / 2, e.y - r - 8, bw * pct, 4);
+    }
+
+    // FX
+    for (const f of battle.fx) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      if (f.kind === 'slash' || f.kind === 'arc') {
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = f.width || 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(f.x1, f.y1);
+        ctx.lineTo(f.x2, f.y2);
+        ctx.stroke();
+      } else if (f.kind === 'orb') {
+        ctx.strokeStyle = f.color;
+        ctx.fillStyle = f.color + '33';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (f.label) {
+          ctx.fillStyle = '#fff';
+          ctx.font = '900 13px "Be Vietnam Pro", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(f.label, f.x, f.y);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Floating damage / gold texts
+    ctx.textAlign = 'center';
+    ctx.font = '800 12px "Be Vietnam Pro", sans-serif';
+    for (const fl of battle.floats) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fl.life / 0.8);
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(fl.text, fl.x, fl.y);
+      ctx.fillStyle = fl.color;
+      ctx.fillText(fl.text, fl.x, fl.y);
+      ctx.restore();
+    }
+  }
+
+  let last = 0;
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0);
+    last = ts;
+    if (battle.active && battle.started) {
+      updateBattle(dt);
+    }
+    drawBattle();
+    if (battle.active) {
+      if (battle.spawning === 0 && battle.enemies.length === 0 && !battle.map.endless && battle.wave >= battle.map.waves) {
+        finishBattle(true);
+      } else if (battle.spawning === 0 && battle.enemies.length === 0 && battle.wave > 0 && !battle._wavePaid) {
+        battle._wavePaid = true;
+        let farmGain = 0;
+        for (const inst of battle.units) {
+          const u = UNIT_BY_ID[inst.unitId];
+          if (u && u.isFarm) {
+            const gain = Math.round((120 + inst.lv * 45) * (u.farmMult || 1));
+            farmGain += gain;
+            battle.floats.push({ x: inst.x, y: inst.y - 24, text: `+${gain}🪙`, color: '#facc15', life: 1.1 });
+          }
+        }
+        if (farmGain > 0) {
+          battle.gold += farmGain;
+          toast(`🪙 Farm cộng +${farmGain} vàng qua Wave ${battle.wave}!`);
+        }
+      }
+      if (battle.spawning > 0 || battle.enemies.length > 0) battle._wavePaid = false;
+      updateHUD();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  bindEvents();
+  window.onload = () => {
+    last = performance.now();
+    const ok = loadData();
+    if (Date.now() - (save.weekStart || Date.now()) >= WEEK_MS) {
+      const top10 = getLB().slice(0, 10);
+      if (top10.some(r => r.isYou)) grantUnit('gojo_sukuna', 1);
+      setLB([]); save.inletBestWave = 0; save.claimedGodly = false; save.weekStart = Date.now();
+      saveData(false);
+    }
+    if (!ok || !save.starterPicked) openStarter();
+    else showView('lobby');
+    updateHUD();
+    setInterval(updateCountdownUI, 1000);
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
